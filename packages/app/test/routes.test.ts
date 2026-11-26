@@ -15,7 +15,7 @@ import { load as layoutLoad } from "../src/routes/+layout.server.js";
 import { load as indexLoad } from "../src/routes/+page.server.js";
 import { load as gauntletLoad } from "../src/routes/g/[gauntlet]/+page.server.js";
 import { load as deckLoad } from "../src/routes/g/[gauntlet]/[deck]/+page.server.js";
-import { load as historyLoad } from "../src/routes/g/[gauntlet]/[deck]/history/+page.server.js";
+import { GET as historyGet } from "../src/routes/g/[gauntlet]/[deck]/history/+server.js";
 import { load as versionLoad } from "../src/routes/g/[gauntlet]/[deck]/v/[commit]/+page.server.js";
 import { load as mtgaLoad } from "../src/routes/g/[gauntlet]/[deck]/export/mtga/+page.server.js";
 import { load as proxiesLoad } from "../src/routes/g/[gauntlet]/[deck]/proxies/+page.server.js";
@@ -39,6 +39,14 @@ import {
 // The route functions take SvelteKit's event. The tests pass the few fields they read.
 const ev = (o: Record<string, unknown>): never => o as never;
 const P = { gauntlet: "g", deck: "burn" };
+const DECK_URL = new URL("http://x/g/g/burn");
+const HISTORY_URL = new URL("http://x/g/g/burn?tab=history");
+/** The History tab of the deck page. */
+type Versions = {
+  versions: { commit: string; short: string; subject: string }[];
+};
+const historyLoad = (o: { params: typeof P }): Versions =>
+  (deckLoad(ev({ ...o, url: HISTORY_URL })) as { history: Versions }).history;
 
 /** The HTTP status of a thrown SvelteKit error or redirect. */
 async function statusOf(fn: () => unknown): Promise<number> {
@@ -94,7 +102,9 @@ describe("before the first snapshot", () => {
     expect(await statusOf(() => layoutLoad(ev({})))).toBe(503);
     expect(await statusOf(() => indexLoad(ev({})))).toBe(503);
     expect(await statusOf(() => gauntletLoad(ev({ params: P })))).toBe(503);
-    expect(await statusOf(() => deckLoad(ev({ params: P })))).toBe(503);
+    expect(
+      await statusOf(() => deckLoad(ev({ params: P, url: DECK_URL }))),
+    ).toBe(503);
     expect(
       await statusOf(() => exportGet(ev({ params: { ...P, kind: "mtgo" } }))),
     ).toBe(503);
@@ -195,7 +205,7 @@ describe("with a snapshot", () => {
   });
 
   it("shows a deck with cards, metadata, primer, legality and links", async () => {
-    const d = deckLoad(ev({ params: P })) as Record<string, any>;
+    const d = deckLoad(ev({ params: P, url: DECK_URL })) as Record<string, any>;
     expect(d["legality"]).toMatchObject({
       valid: true,
       mtgjsonVersion: "5.3.0+20261115",
@@ -208,15 +218,25 @@ describe("with a snapshot", () => {
     expect(d["primerHtml"]).not.toContain("<script>");
     expect(d["links"].edit).toMatch(/\/edit\/main\/g\/burn\.txt$/);
     expect(d["links"].mtgo).toBe("/g/g/burn/export/mtgo");
+    expect(d["links"].history).toBe("/g/g/burn?tab=history");
+    // The Deck tab does not read the history.
+    expect(d["tab"]).toBe("deck");
+    expect(d["history"].versions).toBeNull();
+    // The old history URL redirects to the tab.
+    expect(await statusOf(() => historyGet(ev({ params: P })))).toBe(308);
     expect(d["mainCount"]).toBeGreaterThan(0);
     expect(
       await statusOf(() =>
-        deckLoad(ev({ params: { gauntlet: "g", deck: "nope" } })),
+        deckLoad(
+          ev({ params: { gauntlet: "g", deck: "nope" }, url: DECK_URL }),
+        ),
       ),
     ).toBe(404);
     expect(
       await statusOf(() =>
-        deckLoad(ev({ params: { gauntlet: "x", deck: "burn" } })),
+        deckLoad(
+          ev({ params: { gauntlet: "x", deck: "burn" }, url: DECK_URL }),
+        ),
       ),
     ).toBe(404);
   });
@@ -261,9 +281,7 @@ describe("with a snapshot", () => {
   });
 
   it("lists versions and shows one, with a diff and raw text for unparseable ones", async () => {
-    const h = historyLoad(ev({ params: P })) as {
-      versions: { commit: string; short: string }[];
-    };
+    const h = historyLoad({ params: P });
     expect(h.versions).toHaveLength(1);
     const first = h.versions[0]?.commit as string;
 
@@ -326,9 +344,7 @@ describe("with a snapshot", () => {
       i++
     )
       await new Promise((r) => setTimeout(r, 100));
-    const h2 = historyLoad(ev({ params: P })) as {
-      versions: { commit: string; subject: string }[];
-    };
+    const h2 = historyLoad({ params: P });
     expect(h2.versions.map((x) => x.subject)).toEqual([
       "bad schema",
       "shrink",

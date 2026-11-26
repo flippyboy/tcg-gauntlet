@@ -1,7 +1,8 @@
 <script lang="ts">
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
-  import CardGroup from "#lib/components/CardGroup.svelte";
+  import DeckList from "#lib/components/DeckList.svelte";
   import ExportMenu from "#lib/components/ExportMenu.svelte";
+  import HistoryList from "#lib/components/HistoryList.svelte";
   import LegalityBadge from "#lib/components/LegalityBadge.svelte";
   import { formatDate } from "#lib/format";
   import type { PageData } from "./$types";
@@ -9,7 +10,13 @@
   let { data }: { data: PageData } = $props();
 </script>
 
-<svelte:head><title>{data.displayName}</title></svelte:head>
+<svelte:head
+  ><title
+    >{data.tab === "history"
+      ? `History of ${data.displayName}`
+      : data.displayName}</title
+  ></svelte:head
+>
 
 <Breadcrumb
   items={[
@@ -26,82 +33,96 @@
 
 <div class="actions">
   <ExportMenu links={data.links} />
-  <a class="button secondary" href={data.links.history}>History</a>
-  <a class="button secondary" href={data.links.edit}>Edit on GitHub</a>
+  <a class="button secondary" href={data.links.proxies}>Print proxies</a>
+  <a
+    class="button secondary"
+    href={data.links.edit}
+    target="_blank"
+    rel="noopener noreferrer">Edit on GitHub</a
+  >
 </div>
 
-<LegalityBadge
-  valid={data.legality.valid}
-  errorCount={data.legality.errorCount}
-  warningCount={data.legality.warningCount}
-  violations={data.legality.violations}
-  mtgjsonVersion={data.legality.mtgjsonVersion}
-  mtgjsonDate={data.legality.mtgjsonDate}
-/>
+<nav class="tabs" aria-label="Deck views">
+  <a
+    href={data.links.base}
+    aria-current={data.tab === "deck" ? "page" : undefined}
+    data-sveltekit-noscroll>Deck</a
+  >
+  <a
+    href={data.links.history}
+    aria-current={data.tab === "history" ? "page" : undefined}
+    data-sveltekit-noscroll>History</a
+  >
+</nav>
 
-<dl class="meta">
-  {#if data.formatName}<div>
-      <dt>Format</dt>
-      <dd>{data.formatName}</dd>
-    </div>{/if}
-  {#if data.meta.author}<div>
-      <dt>Author</dt>
-      <dd>{data.meta.author}</dd>
-    </div>{/if}
-  {#if data.meta.archetype}<div>
-      <dt>Archetype</dt>
-      <dd>{data.meta.archetype}</dd>
-    </div>{/if}
-  {#if data.meta.tags.length > 0}<div>
-      <dt>Tags</dt>
-      <dd>{data.meta.tags.join(", ")}</dd>
-    </div>{/if}
-  {#if data.meta.source}<div>
-      <dt>Source</dt>
-      <dd>{data.meta.source}</dd>
-    </div>{/if}
-  {#if data.meta.lastUpdated}<div>
-      <dt>Updated</dt>
-      <dd>
-        <time datetime={data.meta.lastUpdated}
-          >{formatDate(data.meta.lastUpdated)}</time
-        >
-      </dd>
-    </div>{/if}
-</dl>
-{#if data.meta.description}<p>{data.meta.description}</p>{/if}
+{#if data.tab === "history"}
+  {#if data.history.versions === null}
+    <p>The history is still being prepared. Try again in a minute.</p>
+  {:else}
+    <HistoryList
+      versions={data.history.versions}
+      limit={data.history.limit}
+      base={data.links.base}
+    />
+  {/if}
+{:else}
+  <LegalityBadge
+    valid={data.legality.valid}
+    errorCount={data.legality.errorCount}
+    warningCount={data.legality.warningCount}
+    violations={data.legality.violations}
+    mtgjsonVersion={data.legality.mtgjsonVersion}
+    mtgjsonDate={data.legality.mtgjsonDate}
+  />
 
-<section aria-labelledby="main-h">
-  <h2 id="main-h">Main deck <span class="count">{data.mainCount}</span></h2>
-  <div class="groups">
-    {#each data.groups.main as group (group.name)}
-      <CardGroup {group} />
-    {/each}
-  </div>
-</section>
+  <dl class="meta">
+    {#if data.formatName}<div>
+        <dt>Format</dt>
+        <dd>{data.formatName}</dd>
+      </div>{/if}
+    {#if data.meta.author}<div>
+        <dt>Author</dt>
+        <dd>{data.meta.author}</dd>
+      </div>{/if}
+    {#if data.meta.archetype}<div>
+        <dt>Archetype</dt>
+        <dd>{data.meta.archetype}</dd>
+      </div>{/if}
+    {#if data.meta.tags.length > 0}<div>
+        <dt>Tags</dt>
+        <dd>{data.meta.tags.join(", ")}</dd>
+      </div>{/if}
+    {#if data.meta.source}<div>
+        <dt>Source</dt>
+        <dd>{data.meta.source}</dd>
+      </div>{/if}
+    {#if data.meta.lastUpdated}<div>
+        <dt>Updated</dt>
+        <dd>
+          <time datetime={data.meta.lastUpdated}
+            >{formatDate(data.meta.lastUpdated)}</time
+          >
+        </dd>
+      </div>{/if}
+  </dl>
+  {#if data.meta.description}<p>{data.meta.description}</p>{/if}
 
-{#if data.groups.sideboard.length > 0}
-  <section aria-labelledby="side-h">
-    <h2 id="side-h">
-      Sideboard <span class="count">{data.sideboardCount}</span>
-    </h2>
-    <div class="groups">
-      {#each data.groups.sideboard as group (group.name)}
-        <CardGroup {group} />
-      {/each}
-    </div>
-  </section>
-{/if}
+  <DeckList
+    groups={data.groups}
+    mainCount={data.mainCount}
+    sideboardCount={data.sideboardCount}
+  />
 
-{#if data.primerHtml}
-  <section aria-labelledby="primer-h">
-    <h2 id="primer-h">Primer</h2>
-    <!-- Rendered by markdown-it with raw HTML turned off. -->
-    <div class="prose primer">
-      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-      {@html data.primerHtml}
-    </div>
-  </section>
+  {#if data.primerHtml}
+    <section aria-labelledby="primer-h">
+      <h2 id="primer-h">Primer</h2>
+      <!-- Rendered by markdown-it with raw HTML turned off. -->
+      <div class="prose primer">
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+        {@html data.primerHtml}
+      </div>
+    </section>
+  {/if}
 {/if}
 
 <style>
@@ -131,16 +152,26 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
-  .count {
-    color: var(--muted);
-    font-weight: 500;
-    font-size: 1rem;
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0 0 1.25rem;
+    border-bottom: 1px solid var(--border);
   }
-  .groups {
-    display: grid;
-    gap: 0 2rem;
-    align-items: start;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  .tabs a {
+    padding: 0.45rem 0.9rem;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .tabs a:hover {
+    color: var(--fg);
+  }
+  .tabs a[aria-current="page"] {
+    color: var(--fg);
+    border-bottom-color: var(--accent);
   }
   .primer {
     background: var(--surface);

@@ -195,7 +195,7 @@ git log --first-parent --reverse -z --no-abbrev --raw -M ... <range> -- '*.txt' 
 | `/`                                         | Lists the gauntlets.                                                          |
 | `/g/<gauntlet>`                             | A gauntlet: description, decks, legality badges.                              |
 | `/g/<gauntlet>/<deck>`                      | A deck: cards by type, primer, legality, exports.                             |
-| `/g/<gauntlet>/<deck>/history`              | The version list, with pickers to compare two versions.                       |
+| `/g/<gauntlet>/<deck>?tab=history`          | The History tab of the deck page: the version list, with pickers to compare two versions. `/history` redirects here.|
 | `/g/<gauntlet>/<deck>/v/<commit>`           | The deck at a commit. `?compare=<commit>` shows the diff. 404 unless the commit is a version of that deck. |
 | `/g/<gauntlet>/<deck>/export/{mtgo,dec}`    | A download.                                                                   |
 | `/g/<gauntlet>/<deck>/export/mtga`          | A page with the MTGA text and a copy button.                                  |

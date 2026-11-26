@@ -3,16 +3,24 @@
   import CardPreview from "./CardPreview.svelte";
 
   // One type group: a heading with the number of cards, then a row per entry.
+  // `heading` is false for the sideboard, whose section heading already names it.
   let {
     group,
     showPrintings = true,
-  }: { group: GroupView; showPrintings?: boolean } = $props();
+    heading = true,
+  }: {
+    group: GroupView;
+    showPrintings?: boolean;
+    heading?: boolean;
+  } = $props();
 </script>
 
 <section class="group" aria-label="{group.name}, {group.count} cards">
-  <h3>
-    {group.name} <span class="total">{group.count}</span>
-  </h3>
+  {#if heading}
+    <h3>
+      {group.name} <span class="total">{group.count}</span>
+    </h3>
+  {/if}
   <ul>
     {#each group.cards as c, i (i)}
       <li class:unknown={!c.known}>

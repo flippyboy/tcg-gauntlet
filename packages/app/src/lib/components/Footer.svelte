@@ -17,7 +17,8 @@
   <p class="facts">
     <span
       >Commit
-      <a href={footer.commitUrl}><code>{footer.commit.slice(0, 7)}</code></a
+      <a href={footer.commitUrl} target="_blank" rel="noopener noreferrer"
+        ><code>{footer.commit.slice(0, 7)}</code></a
       ></span
     >
     {#if footer.lastSync}

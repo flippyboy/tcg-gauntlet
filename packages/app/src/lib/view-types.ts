@@ -25,3 +25,17 @@ export interface ViolationView {
   message: string;
   suggestion: string | null;
 }
+
+/** One row of a deck's history. */
+export interface VersionView {
+  seq: number;
+  commit: string;
+  short: string;
+  commitUrl: string;
+  author: string;
+  date: string;
+  subject: string;
+  /** A, M, D or R: the git status of the deck file in this commit. */
+  status: string;
+  changed: ("txt" | "md")[];
+}

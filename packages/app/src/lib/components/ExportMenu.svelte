@@ -1,9 +1,8 @@
 <script lang="ts">
-  // The ways to take a deck away: two text exports, the Arena page and the proxy
-  // printer. A `<details>` element, so it opens without JavaScript.
-  let {
-    links,
-  }: { links: { mtgo: string; dec: string; mtga: string; proxies: string } } =
+  // The ways to take a deck to a client: two text exports and the Arena page.
+  // A `<details>` element, so it opens without JavaScript. Print proxies is its
+  // own button on the deck page.
+  let { links }: { links: { mtgo: string; dec: string; mtga: string } } =
     $props();
 </script>
 
@@ -19,7 +18,6 @@
       >
     </li>
     <li><a href={links.mtga}>MTG Arena <small>copy text</small></a></li>
-    <li><a href={links.proxies}>Print proxies <small>PDF</small></a></li>
   </ul>
 </details>
 

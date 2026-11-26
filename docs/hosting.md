@@ -120,7 +120,7 @@ The app reads these variables. A variable that is set to an empty string counts 
 | `MTGJSON_BASE_URL`      | `https://mtgjson.com/api/v5` | Where MTGJSON is downloaded from. `http(s)://...`.                                                                                                           |
 | `MTGJSON_REFRESH_HOURS` | `24`                         | How often the app checks `Meta.json` for a new MTGJSON version, 1 to 168.                                                                                    |
 | `IMAGE_CACHE_MAX_MB`    | `500`                        | Size cap of the card-image cache for the proxy PDF, 50 to 100000.                                                                                            |
-| `HISTORY_MAX_VERSIONS`  | `100`                        | The most versions that a deck's history page lists, 1 to 10000.                                                                                              |
+| `HISTORY_MAX_VERSIONS`  | `100`                        | The most versions that a deck's History tab lists, 1 to 10000.                                                                                              |
 | `LOG_LEVEL`             | `info`                       | `debug`, `info`, `warn` or `error`. Logs are one JSON object per line on standard output.                                                                    |
 | `PRESETS_DIR`           | `/app/presets`               | Where the bundled presets are read from. The image already contains them.                                                                                    |
 

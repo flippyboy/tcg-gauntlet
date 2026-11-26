@@ -68,7 +68,14 @@
   </div>
 {/if}
 
-<p><a class="button secondary" href={data.newDeckUrl}>New deck on GitHub</a></p>
+<p>
+  <a
+    class="button secondary"
+    href={data.newDeckUrl}
+    target="_blank"
+    rel="noopener noreferrer">New deck on GitHub</a
+  >
+</p>
 
 <style>
   .format {

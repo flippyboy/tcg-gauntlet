@@ -197,6 +197,65 @@ test("@browser the card preview shows the normal image on hover and tap", async 
   await expect(page.getByRole("link", { name: /MTGO/ })).toBeVisible();
 });
 
+test("@browser the deck page: sideboard column, buttons and the History tab", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/g/modern-burn/burn");
+  const main = page.locator("section.main");
+  const side = page.locator("section.side");
+  // "Sideboard" is the section heading only, not also a type group heading.
+  await expect(side.getByRole("heading", { name: /Sideboard/ })).toHaveCount(1);
+  await expect(side.locator("h3")).toHaveCount(0);
+  // Three columns: the sideboard has the third to itself, level with the main deck.
+  const m = (await main.boundingBox())!;
+  const s = (await side.boundingBox())!;
+  expect(s.x).toBeGreaterThan(m.x + m.width - 1);
+  expect(Math.abs(s.y - m.y)).toBeLessThan(2);
+  // Two columns and one: the sideboard is below the main deck.
+  for (const width of [800, 400]) {
+    await page.setViewportSize({ width, height: 900 });
+    const m2 = (await main.boundingBox())!;
+    const s2 = (await side.boundingBox())!;
+    expect(s2.y).toBeGreaterThanOrEqual(m2.y + m2.height - 1);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  // Print proxies is a button of its own, not in the export menu.
+  await expect(
+    page.locator(".actions > a", { hasText: "Print proxies" }),
+  ).toHaveAttribute("href", "/g/modern-burn/burn/proxies");
+  await page.getByText("Export", { exact: true }).click();
+  await expect(
+    page
+      .getByRole("list", { name: "Export options" })
+      .getByText("Print proxies"),
+  ).toHaveCount(0);
+  // Close the menu again; it covers the tabs.
+  await page.getByText("Export", { exact: true }).click();
+
+  // GitHub links open a new tab.
+  await expect(
+    page.getByRole("link", { name: "Edit on GitHub" }),
+  ).toHaveAttribute("target", "_blank");
+
+  // History is a tab on the same page.
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await expect(page).toHaveURL(/\/g\/modern-burn\/burn\?tab=history$/);
+  await expect(
+    page.getByRole("link", { name: "View this version" }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "On GitHub" }).first(),
+  ).toHaveAttribute("target", "_blank");
+  await page.getByRole("link", { name: "Deck", exact: true }).click();
+  await expect(page).toHaveURL(/\/g\/modern-burn\/burn$/);
+  await expect(side).toBeVisible();
+  // The old history address goes to the tab.
+  await page.goto("/g/modern-burn/burn/history");
+  await expect(page).toHaveURL(/\?tab=history$/);
+});
+
 test("@browser the proxies page builds a PDF with the expected page count", async ({
   page,
 }) => {

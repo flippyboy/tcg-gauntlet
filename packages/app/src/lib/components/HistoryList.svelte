@@ -1,11 +1,15 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { onMount } from "svelte";
-  import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import { formatDate } from "#lib/format";
-  import type { PageData } from "./$types";
+  import type { VersionView } from "#lib/view-types";
 
-  let { data }: { data: PageData } = $props();
+  // The History tab of the deck page: one row per version, newest first.
+  let {
+    versions,
+    limit,
+    base,
+  }: { versions: VersionView[]; limit: number; base: string } = $props();
 
   // The two-version picker needs JavaScript. Every row also links to the changes
   // since the version before it, which works without.
@@ -16,50 +20,34 @@
   let from = $state("");
   let to = $state("");
   $effect(() => {
-    if (to === "") to = data.versions[0]?.commit ?? "";
-    if (from === "") from = data.versions[1]?.commit ?? "";
+    if (to === "") to = versions[0]?.commit ?? "";
+    if (from === "") from = versions[1]?.commit ?? "";
   });
 
-  const label = (v: PageData["versions"][number]): string =>
+  const label = (v: VersionView): string =>
     `${v.short} · ${formatDate(v.date)} · ${v.subject}`;
 
   function compare(e: SubmitEvent): void {
     e.preventDefault();
     if (from !== "" && to !== "" && from !== to)
-      void goto(`${data.base}/v/${to}?compare=${from}`);
+      void goto(`${base}/v/${to}?compare=${from}`);
   }
 </script>
 
-<svelte:head><title>History of {data.displayName}</title></svelte:head>
-
-<Breadcrumb
-  items={[
-    { label: "Gauntlets", href: "/" },
-    {
-      label: data.gauntlet.name,
-      href: `/g/${encodeURIComponent(data.gauntlet.folder)}`,
-    },
-    { label: data.displayName, href: data.base },
-    { label: "History" },
-  ]}
-/>
-
-<h1>History of {data.displayName}</h1>
-
-{#if data.versions.length === 0}
+{#if versions.length === 0}
   <p>This deck has no recorded versions.</p>
 {:else}
   <p class="note">
-    One version is one commit on the tracked branch. Showing at most {data.limit},
+    One version is one commit on the tracked branch. Showing at most {limit},
     newest first.
   </p>
 
-  {#if enhanced && data.versions.length > 1}
+  {#if enhanced && versions.length > 1}
     <form class="picker" onsubmit={compare} aria-label="Compare two versions">
       <label>
         From (older)
         <select bind:value={from}>
-          {#each data.versions as v (v.seq)}
+          {#each versions as v (v.seq)}
             <option value={v.commit}>{label(v)}</option>
           {/each}
         </select>
@@ -67,7 +55,7 @@
       <label>
         To (newer)
         <select bind:value={to}>
-          {#each data.versions as v (v.seq)}
+          {#each versions as v (v.seq)}
             <option value={v.commit}>{label(v)}</option>
           {/each}
         </select>
@@ -77,13 +65,11 @@
   {/if}
 
   <ol class="versions">
-    {#each data.versions as v, i (v.seq)}
-      {@const older = data.versions[i + 1]}
+    {#each versions as v, i (v.seq)}
+      {@const older = versions[i + 1]}
       <li>
         <div class="head">
-          <a class="sha" href="{data.base}/v/{v.commit}"
-            ><code>{v.short}</code></a
-          >
+          <a class="sha" href="{base}/v/{v.commit}"><code>{v.short}</code></a>
           <time datetime={v.date}>{formatDate(v.date)}</time>
           <span class="who">{v.author}</span>
           <span class="tag"
@@ -92,13 +78,15 @@
         </div>
         <p class="subject">{v.subject}</p>
         <p class="links">
-          <a href="{data.base}/v/{v.commit}">View this version</a>
+          <a href="{base}/v/{v.commit}">View this version</a>
           {#if older}
-            <a href="{data.base}/v/{v.commit}?compare={older.commit}"
+            <a href="{base}/v/{v.commit}?compare={older.commit}"
               >Changes since {older.short}</a
             >
           {/if}
-          <a href={v.commitUrl}>On GitHub</a>
+          <a href={v.commitUrl} target="_blank" rel="noopener noreferrer"
+            >On GitHub</a
+          >
         </p>
       </li>
     {/each}

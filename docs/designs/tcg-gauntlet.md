@@ -2240,6 +2240,7 @@ Each spike writes its findings to `docs/spikes/<name>.md`. Its throwaway scripts
     *   **CI:** a new `app-image` job builds the image, starts the fixtures on the runner (ports 8801 and 8802, on 0.0.0.0), runs the container as the runner's user (so git accepts the mounted repo) with `--add-host=host.docker.internal:host-gateway`, waits for `/healthz`, runs `pnpm --filter @tcg-gauntlet/app e2e` with `E2E_BASE_URL`, and writes the container's memory to the job summary (after the suite, not the peak). The root `typecheck` already ran the app's `svelte-check`.
     *   **Tests:** the app has 92 tests in 9 files (pdf 18, format 2, config 13, and the 7a tests). The e2e suite has 10 tests (8 HTTP, 2 browser).
     *   **Left for Phase 8:** the README and deployment docs, the template's CI, a check of the layout with a real PDF printout, and running the `app-image` job for the first time on GitHub (not possible here).
+    *   **Change after v1.0.2: deck page layout (user feedback).** The sideboard has only its section heading, not also a "Sideboard" type-group heading. With room for three columns (a 55rem container query), the main deck takes two columns and the sideboard the third; with one or two, the sideboard is below. Print proxies is its own button instead of an Export menu item. History is a tab of the deck page (`?tab=history`), and `/history` redirects to it with 308. Links to GitHub (edit, new deck, commits) open in a new tab.
 
 ### Phase 8 — Template, deployment and docs
 
