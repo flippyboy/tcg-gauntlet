@@ -10,6 +10,7 @@ import {
   exportDec,
   exportMtga,
   exportMtgo,
+  exportText,
   formatKey,
   officialRules,
   parseDeck,
@@ -197,6 +198,7 @@ async function runCase(
     ["expected.mtgo.txt", "export-mtgo", () => exportMtgo(resolved)],
     ["expected.dec", "export-dec", () => exportDec(resolved, { formatName })],
     ["expected.mtga.txt", "export-mtga", () => exportMtga(resolved, lookup)],
+    ["expected.text.txt", "export-text", () => exportText(resolved)],
   ];
   for (const [file, check, run] of exports) {
     const path = join(dir, file);

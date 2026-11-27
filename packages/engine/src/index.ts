@@ -36,3 +36,4 @@ export { diffDecks } from "./diff.js";
 export { exportMtgo } from "./export/mtgo.js";
 export { exportDec } from "./export/dec.js";
 export { exportMtga } from "./export/mtga.js";
+export { exportText } from "./export/text.js";

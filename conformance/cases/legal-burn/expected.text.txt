@@ -1,0 +1,27 @@
+4 Goblin Guide (ZEN) 126
+4 Monastery Swiftspear (KTK) 118
+3 Eidolon of the Great Revel (JOU) 94
+4 Keldon Marauders (PLC) 102
+4 Burst Lightning (ZEN) 119
+4 Lightning Bolt (M11) 149
+2 Atarka's Command (DTK) 213
+4 Boros Charm (GTC) 148
+4 Lightning Helix (RAV) 213
+2 Searing Spear (M13) 147
+3 Skullcrack (GTC) 106
+2 Char (RAV) 117
+4 Rift Bolt (TSP) 176
+4 Arid Mesa (ZEN) 211
+4 Mountain (UNH) 139
+4 Sacred Foundry (RAV) 280
+4 Wooded Foothills (KTK) 249
+
+Sideboard
+2 Atarka's Command (DTK) 213
+1 Eidolon of the Great Revel (JOU) 94
+2 Rest in Peace (RTR) 18
+2 Searing Spear (M13) 147
+1 Skullcrack (GTC) 106
+2 Blood Moon (8ED) 178
+2 Char (RAV) 117
+3 Dismember (NPH) 57

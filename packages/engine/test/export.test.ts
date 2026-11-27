@@ -7,6 +7,7 @@ import {
   exportDec,
   exportMtga,
   exportMtgo,
+  exportText,
   normalizeName,
   parseDeck,
   resolveDeck,
@@ -290,6 +291,46 @@ describe("exportMtga", () => {
     );
     expect(r.text).toBe("2 Foo\n\n1 Bar");
     expect(r.warnings).toEqual([]);
+  });
+});
+
+describe("exportText", () => {
+  it("writes the resolved printing on every line, then an empty line and Sideboard", () => {
+    const r = exportText(
+      resolve(
+        "2 Lightning Bolt (M11) 149\n1 Mountain\nSideboard\n3 Dismember\n",
+      ),
+    );
+    // Mountain has no set code: the default printing, the one the deck page shows.
+    expect(r.text).toBe(
+      "2 Lightning Bolt (M11) 149\n1 Mountain (UNH) 139\n\nSideboard\n3 Dismember (NPH) 57\n",
+    );
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("writes no Sideboard part when the sideboard is empty, and nothing for an empty deck", () => {
+    expect(exportText(resolve("2 Lightning Bolt\n")).text).toMatch(
+      /^2 Lightning Bolt \([A-Z0-9]+\) \S+\n$/,
+    );
+    expect(exportText(resolve("")).text).toBe("");
+  });
+
+  it("merges lines of one card only when the printing is the same", () => {
+    expect(
+      exportText(
+        resolve(
+          "2 Lightning Bolt (M11) 149\n1 Lightning Bolt (M11) 149\n1 Lightning Bolt (M10)\n",
+        ),
+      ).text,
+    ).toBe("3 Lightning Bolt (M11) 149\n1 Lightning Bolt (M10) 146\n");
+  });
+
+  it("writes a card with no printing without a set code", () => {
+    const l = emptyLookup((n) => ({ name: n, layout: "normal" }));
+    const r = exportText(
+      resolveDeck(parseDeck("2 Foo\nSideboard\n1 Bar\n", "x.txt"), "k", l),
+    );
+    expect(r.text).toBe("2 Foo\n\nSideboard\n1 Bar\n");
   });
 });
 

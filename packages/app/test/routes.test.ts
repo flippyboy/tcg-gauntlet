@@ -241,6 +241,18 @@ describe("with a snapshot", () => {
     ).toBe(404);
   });
 
+  it("exports plain text with the resolved printings", async () => {
+    const r = await exportGet(ev({ params: { ...P, kind: "text" } }));
+    expect(r.headers.get("content-disposition")).toContain("burn-list.txt");
+    const text = await r.text();
+    // Every known card carries a set code, also when the deck line has none.
+    expect(text).toMatch(/^\d+ .+ \([A-Z0-9]+\) \S+\n/);
+    expect(text).toContain("Mountain (UNH) 139");
+    const d = deckLoad(ev({ params: P, url: DECK_URL })) as Record<string, any>;
+    expect(d["listText"]).toBe(text);
+    expect(d["links"].text).toBe("/g/g/burn/export/text");
+  });
+
   it("exports MTGO and .dec with RFC 6266 headers, and 404s other kinds", async () => {
     const mtgo = await exportGet(ev({ params: { ...P, kind: "mtgo" } }));
     expect(mtgo.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");

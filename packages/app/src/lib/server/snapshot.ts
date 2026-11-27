@@ -13,6 +13,7 @@ import {
   exportDec,
   exportMtga,
   exportMtgo,
+  exportText,
   groupByType,
   officialRules,
   parseDeck,
@@ -58,6 +59,8 @@ export interface DeckEntry {
   primerHtml: string | null;
   lastUpdated: { authorTs: number; authorDate: string } | null;
   exports: {
+    /** Plain text with the resolved printing on every line. */
+    text: string;
     mtgo: string;
     dec: string;
     mtga: string;
@@ -240,6 +243,7 @@ export async function buildSnapshot(
         (v) => v.severity === "error",
       ).length;
       const grouping = groupByType(resolved.entries);
+      const text = exportText(resolved);
       const mtgo = exportMtgo(resolved);
       const dec = exportDec(resolved, { formatName: entry.formatName });
       const mtga = exportMtga(resolved, lookup);
@@ -280,6 +284,7 @@ export async function buildSnapshot(
         primerHtml: d.primer === undefined ? null : renderMarkdown(d.primer),
         lastUpdated: opts.lastUpdated.get(currentPath) ?? null,
         exports: {
+          text: text.text,
           mtgo: mtgo.text,
           dec: dec.text,
           mtga: mtga.text,

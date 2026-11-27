@@ -191,9 +191,10 @@ These rules settle cases that the sections above leave open.
 - **Collector numbers.** Matching uses the front-face row, preferring English. The numeric part sorts first, then the number as text, including any `★`.
 - **Schema errors.** An error about the whole document is reported on the line of its first key. Identical errors are reported once.
 - **Exports.**
-  - Lines for the same card are merged: by name in MTGO and `.dec`, and by name plus printing in MTGA.
+  - Lines for the same card are merged: by name in MTGO and `.dec`, and by name plus printing in MTGA and plain text.
+  - **Plain text.** `N Name (SET) num` lines, then an empty line, a `Sideboard` line and the sideboard. LF after every line. Every line uses the resolved printing, the one the deck page shows, so a line without a set code gets the default printing. A card with no printing is written without a set code. Split cards are written `A // B`. It is the list format that Moxfield, Archidekt and other deck sites read, and this parser reads it too.
   - Cards are written in group-by-type order.
-  - **MTGA printing.** Only the MTGA export prefers a printing that is on Arena. The deck page, validation, and the MTGO and `.dec` exports use the resolved printing.
+  - **MTGA printing.** Only the MTGA export prefers a printing that is on Arena. The deck page, validation and the plain-text export use the resolved printing. MTGO and `.dec` write no set codes.
     - A line without a set code is written with the card's Arena printing. That is the newest printing (original release date if present, else the set's) that is a front-face row, English, and has `arena` in its availability. Ties go to core and expansion sets first, then the numeric part of the collector number ascending, then the number as text, then the uuid. If the card has no Arena printing, the resolved printing is used and `W-MTGA-UNAVAILABLE` is added.
     - A line with a set code keeps its printing. `W-MTGA-UNAVAILABLE` is added when that printing's availability has no `arena`.
     - Set codes and collector numbers are MTGJSON's. MTGJSON has no Arena set code, so a few sets may differ in Arena (Dominaria is `DOM` in MTGJSON and `DAR` in Arena).

@@ -53,7 +53,7 @@ The engine has five parts. Each keeps source line numbers so that a problem can 
 2. **Resolution.** Each deck line becomes a card and a printing. A set code on the line chooses the printing. Without one the card's default printing is used.
 3. **Validation.** A list of violations. Each has a stable code, a severity, a file, a line and a message.
 4. **Diff.** Compares two parsed decks by section and card name, and reports added, removed, count-changed and printing-changed entries.
-5. **Exports.** MTGO `.txt`, `.dec` and MTGA text from a resolved deck.
+5. **Exports.** Plain text with printings, MTGO `.txt`, `.dec` and MTGA text from a resolved deck.
 
 The engine reaches card data only through `CardLookup`:
 
@@ -197,7 +197,7 @@ git log --first-parent --reverse -z --no-abbrev --raw -M ... <range> -- '*.txt' 
 | `/g/<gauntlet>/<deck>`                      | A deck: cards by type, primer, legality, exports.                             |
 | `/g/<gauntlet>/<deck>?tab=history`          | The History tab of the deck page: the version list, with pickers to compare two versions. `/history` redirects here.|
 | `/g/<gauntlet>/<deck>/v/<commit>`           | The deck at a commit. `?compare=<commit>` shows the diff. 404 unless the commit is a version of that deck. |
-| `/g/<gauntlet>/<deck>/export/{mtgo,dec}`    | A download.                                                                   |
+| `/g/<gauntlet>/<deck>/export/{text,mtgo,dec}`| A download.                                                                   |
 | `/g/<gauntlet>/<deck>/export/mtga`          | A page with the MTGA text and a copy button.                                  |
 | `/g/<gauntlet>/<deck>/proxies`              | The browser builds a PDF of the cards with pdf-lib.                           |
 | `/img/<scryfallId>/<front\|back>`           | The image route, for the PDF builder only.                                    |

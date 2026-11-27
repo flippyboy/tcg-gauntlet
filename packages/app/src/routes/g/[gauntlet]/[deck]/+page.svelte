@@ -32,7 +32,7 @@
 <h1>{data.displayName}</h1>
 
 <div class="actions">
-  <ExportMenu links={data.links} />
+  <ExportMenu links={data.links} listText={data.listText} />
   <a class="button secondary" href={data.links.proxies}>Print proxies</a>
   <a
     class="button secondary"

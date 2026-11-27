@@ -55,10 +55,12 @@ export const load: PageServerLoad = ({ params, url }) => {
     mainCount: d.mainCount,
     sideboardCount: d.sideboardCount,
     primerHtml: d.primerHtml,
+    listText: d.exports.text,
     tab,
     history: { versions, limit: config.historyMaxVersions },
     links: {
       base,
+      text: `${base}/export/text`,
       mtgo: `${base}/export/mtgo`,
       dec: `${base}/export/dec`,
       mtga: `${base}/export/mtga`,

@@ -1,14 +1,53 @@
 <script lang="ts">
-  // The ways to take a deck to a client: two text exports and the Arena page.
-  // A `<details>` element, so it opens without JavaScript. Print proxies is its
+  import { onMount } from "svelte";
+
+  // The ways to take a deck elsewhere. Plain text carries the printing the deck
+  // page shows on every line; MTGO and .dec have no set codes, and Arena prefers
+  // Arena printings. A `<details>` element, so it opens without JavaScript; the
+  // copy button needs JavaScript and is shown only with it. Print proxies is its
   // own button on the deck page.
-  let { links }: { links: { mtgo: string; dec: string; mtga: string } } =
-    $props();
+  let {
+    links,
+    listText,
+  }: {
+    links: { text: string; mtgo: string; dec: string; mtga: string };
+    listText: string;
+  } = $props();
+
+  let enhanced = $state(false);
+  onMount(() => {
+    enhanced = true;
+  });
+  let copyState = $state<"idle" | "copied" | "failed">("idle");
+
+  async function copy(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(listText);
+      copyState = "copied";
+    } catch {
+      copyState = "failed";
+    }
+  }
 </script>
 
 <details class="menu">
   <summary>Export</summary>
   <ul aria-label="Export options">
+    {#if enhanced}
+      <li>
+        <button type="button" onclick={copy}
+          >{copyState === "copied"
+            ? "Copied"
+            : copyState === "failed"
+              ? "Copying was blocked"
+              : "Copy list"}
+          <small>Moxfield, endstep.cc, …</small></button
+        >
+      </li>
+    {/if}
+    <li>
+      <a href={links.text} download>Plain text <small>.txt</small></a>
+    </li>
     <li>
       <a href={links.mtgo} download>MTGO <small>.txt</small></a>
     </li>
@@ -52,23 +91,32 @@
     margin: 0.3rem 0 0;
     padding: 0.3rem;
     list-style: none;
-    min-width: 15rem;
+    min-width: 17rem;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 0.6rem;
     box-shadow: 0 0.5rem 1.5rem var(--shadow);
   }
-  a {
+  a,
+  button {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
+    width: 100%;
     padding: 0.5rem 0.7rem;
+    border: 0;
     border-radius: 0.4rem;
+    background: none;
     color: var(--fg);
+    font: inherit;
+    text-align: left;
     text-decoration: none;
+    cursor: pointer;
   }
   a:hover,
-  a:focus-visible {
+  a:focus-visible,
+  button:hover,
+  button:focus-visible {
     background: var(--hover);
   }
   small {

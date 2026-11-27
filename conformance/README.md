@@ -19,6 +19,7 @@ cases/legal-burn/
   expected.mtgo.txt     optional: the MTGO export, byte for byte
   expected.dec          optional: the .dec export, byte for byte
   expected.mtga.txt     optional: the MTGA export, byte for byte
+  expected.text.txt     optional: the plain-text export, byte for byte
 ```
 
 `case.json`:

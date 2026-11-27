@@ -1,0 +1,9 @@
+1 Forest (UNH) 140
+1 Island (UNH) 137
+1 Mountain (UNH) 139
+4 Mountain (M15) 262
+1 Plains (UNH) 136
+45 Plains (M15) 250
+2 Snow-Covered Island (ICE) 371
+1 Swamp (UNH) 138
+4 Wastes (OGW) 183

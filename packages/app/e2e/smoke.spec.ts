@@ -195,6 +195,15 @@ test("@browser the card preview shows the normal image on hover and tap", async 
   // The export menu opens and lists the formats.
   await page.getByText("Export", { exact: true }).click();
   await expect(page.getByRole("link", { name: /MTGO/ })).toBeVisible();
+  // Copy list puts the plain text, with a printing on every line, on the clipboard.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: /Copy list/ }).click();
+  await expect(page.getByRole("button", { name: /Copied/ })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("4 Mountain (UNH) 139\n");
+  expect(copied).toContain("\nSideboard\n");
+  for (const l of copied.split("\n").filter((x) => /^\d/.test(x)))
+    expect(l).toMatch(/ \([A-Z0-9]+\) \S+$/);
 });
 
 test("@browser the deck page: sideboard column, buttons and the History tab", async ({
