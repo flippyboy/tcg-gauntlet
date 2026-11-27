@@ -7,8 +7,11 @@ export type { CardRow, GroupView, ViolationView };
 
 const IMG = "https://cards.scryfall.io";
 
-export const scryfallUrl = (size: "small" | "normal", id: string): string =>
-  `${IMG}/${size}/front/${id.charAt(0)}/${id.charAt(1)}/${id}.jpg`;
+export const scryfallUrl = (
+  size: "small" | "normal",
+  id: string,
+  face: "front" | "back" = "front",
+): string => `${IMG}/${size}/${face}/${id.charAt(0)}/${id.charAt(1)}/${id}.jpg`;
 
 function groupView(g: TypeGroup): GroupView {
   return {
@@ -16,6 +19,7 @@ function groupView(g: TypeGroup): GroupView {
     count: g.entries.reduce((n, e) => n + e.count, 0),
     cards: g.entries.map((e) => {
       const id = e.printing?.scryfallId ?? null;
+      const back = id !== null && e.printing?.hasBackFace === true;
       return {
         count: e.count,
         name: e.card?.name ?? e.line.rawName,
@@ -23,6 +27,7 @@ function groupView(g: TypeGroup): GroupView {
         number: e.printing?.number ?? null,
         small: id === null ? null : scryfallUrl("small", id),
         normal: id === null ? null : scryfallUrl("normal", id),
+        normalBack: back ? scryfallUrl("normal", id, "back") : null,
         known: e.card !== null,
       };
     }),

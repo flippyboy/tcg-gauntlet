@@ -206,6 +206,30 @@ test("@browser the card preview shows the normal image on hover and tap", async 
     expect(l).toMatch(/ \([A-Z0-9]+\) \S+$/);
 });
 
+test("@browser the card preview shows both faces of a double-faced card", async ({
+  page,
+}) => {
+  await page.goto("/g/modern-jund/jund");
+  const name = page.getByRole("button", { name: "Huntmaster of the Fells" });
+  await expect(name).toBeVisible();
+  await name.hover();
+  const front = page.getByRole("img", {
+    name: "Card image of Huntmaster of the Fells // Ravager of the Fells, front face",
+  });
+  const back = page.getByRole("img", {
+    name: "Card image of Huntmaster of the Fells // Ravager of the Fells, back face",
+  });
+  await expect(front).toBeVisible();
+  await expect(back).toBeVisible();
+  expect(await front.getAttribute("src")).toMatch(/\/normal\/front\//);
+  expect(await back.getAttribute("src")).toMatch(/\/normal\/back\//);
+  // A single-faced card still shows one image.
+  await page.getByRole("button", { name: "Tarmogoyf" }).first().hover();
+  await expect(
+    page.getByRole("img", { name: "Card image of Tarmogoyf" }).first(),
+  ).toBeVisible();
+});
+
 test("@browser the deck page: sideboard column, buttons and the History tab", async ({
   page,
 }) => {

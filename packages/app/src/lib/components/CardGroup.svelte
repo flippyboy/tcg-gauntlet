@@ -26,7 +26,7 @@
       <li class:unknown={!c.known}>
         <span class="qty" aria-label="{c.count} copies">{c.count}</span>
         <span class="card">
-          <CardPreview name={c.name} image={c.normal} />
+          <CardPreview name={c.name} image={c.normal} back={c.normalBack} />
           {#if !c.known}<span class="flag">unknown card</span>{/if}
         </span>
         {#if showPrintings && c.set}

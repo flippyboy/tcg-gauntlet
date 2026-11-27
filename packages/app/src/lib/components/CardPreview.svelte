@@ -4,8 +4,13 @@
   // A card name that shows the card's `normal` image on hover, on keyboard focus and
   // on tap. Without JavaScript (and for a card with no image) it is plain text. The
   // image is `loading="lazy"` inside a hidden box, so the browser fetches it only
-  // after the first time the preview opens.
-  let { name, image }: { name: string; image: string | null } = $props();
+  // after the first time the preview opens. A double-faced card (`back` set) shows
+  // both faces side by side.
+  let {
+    name,
+    image,
+    back = null,
+  }: { name: string; image: string | null; back?: string | null } = $props();
   const id = $props.id();
 
   let enhanced = $state(false);
@@ -26,7 +31,7 @@
   function place(): void {
     if (root === undefined) return;
     const r = root.getBoundingClientRect();
-    flipX = r.left + 260 > window.innerWidth;
+    flipX = r.left + (back === null ? 260 : 510) > window.innerWidth;
     flipY = r.bottom + 360 > window.innerHeight && r.top > 360;
   }
 
@@ -84,9 +89,19 @@
       class="preview"
       class:flip-x={flipX}
       class:flip-y={flipY}
+      class:two={back !== null}
       hidden={!visible}
     >
-      <img src={image} alt="Card image of {name}" loading="lazy" />
+      {#if back === null}
+        <img src={image} alt="Card image of {name}" loading="lazy" />
+      {:else}
+        <img
+          src={image}
+          alt="Card image of {name}, front face"
+          loading="lazy"
+        />
+        <img src={back} alt="Card image of {name}, back face" loading="lazy" />
+      {/if}
     </span>
   </span>
 {:else}
@@ -129,6 +144,15 @@
     box-shadow: 0 0.5rem 1.5rem var(--shadow);
     pointer-events: none;
   }
+  .preview.two {
+    display: flex;
+    gap: 0.25rem;
+    width: min(31rem, 92vw);
+  }
+  .preview.two img {
+    flex: 1 1 0;
+    min-width: 0;
+  }
   .preview[hidden] {
     display: none;
   }
@@ -160,6 +184,9 @@
       bottom: 1rem;
       transform: translateX(-50%);
       width: min(16rem, 72vw);
+    }
+    .preview.two {
+      width: min(32rem, 94vw);
     }
   }
 </style>

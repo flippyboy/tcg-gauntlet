@@ -9,6 +9,8 @@ export interface CardRow {
   /** Scryfall's `small` and `normal` image URLs for the page, or null. */
   small: string | null;
   normal: string | null;
+  /** The `normal` image of the back face (transform and modal DFCs), or null. */
+  normalBack: string | null;
   known: boolean;
 }
 
