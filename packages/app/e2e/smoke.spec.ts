@@ -98,6 +98,26 @@ test("the MTGO export matches its fixture byte for byte", async ({
   );
 });
 
+test("the favicon files are served and linked from every page", async ({
+  request,
+}) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toContain('rel="icon"');
+  expect(html).toContain('rel="manifest"');
+  for (const [path, type] of [
+    ["/favicon.ico", "image/"],
+    ["/favicon.svg", "image/svg+xml"],
+    ["/apple-touch-icon.png", "image/png"],
+    ["/icon-192.png", "image/png"],
+    ["/icon-512.png", "image/png"],
+    ["/site.webmanifest", ""],
+  ] as const) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()["content-type"] ?? "", path).toContain(type);
+  }
+});
+
 test("the image route answers 404 for an id outside the snapshot", async ({
   request,
 }) => {
