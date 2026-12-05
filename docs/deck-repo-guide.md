@@ -135,7 +135,7 @@ The Action picks what to check:
 
 You can force a full check with `with: all: "true"`. The Action caches the card data with `actions/cache`. The cache key changes once a week. The validator downloads MTGJSON again only when its version changed, so most runs download only a small `Meta.json`.
 
-A run with errors fails the job, adds annotations to the changed files, and writes a table to the job summary.
+A run with errors fails the job, adds annotations to the changed files, and writes a table to the job summary. Each error line in the job log starts with the file and line, for example `modern-2015/jund.txt:12 E-DECK-COPIES …`.
 
 ## Keep `main` clean
 

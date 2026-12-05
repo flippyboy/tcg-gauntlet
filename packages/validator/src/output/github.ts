@@ -50,7 +50,13 @@ export async function writeGithub(
         props.file = workspacePath(r.path, opts);
         if (v.line !== undefined) props.startLine = v.line;
       }
-      const message = describeViolation(v);
+      // The log shows only the message, not the annotation's file and title, so the
+      // message names them too (the same form as the text output).
+      const where =
+        r.path === ""
+          ? ""
+          : `${r.path}${v.line === undefined ? "" : `:${v.line}`} `;
+      const message = `${where}${v.code} ${describeViolation(v)}`;
       if (v.severity === "error") core.error(message, props);
       else core.warning(message, props);
     }

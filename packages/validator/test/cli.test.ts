@@ -401,10 +401,10 @@ describe("output formats", () => {
       expect(r.out).toBe("");
       const text = lines.join("");
       expect(text).toMatch(
-        /::error title=E-DECK-COPIES,file=decks\/g\/bad\.txt,line=13::/,
+        /::error title=E-DECK-COPIES,file=decks\/g\/bad\.txt,line=13::g\/bad\.txt:13 E-DECK-COPIES /,
       );
       expect(text).toMatch(
-        /::warning title=W-PRIMER-ORPHAN,file=decks\/g\/orphan\.md::/,
+        /::warning title=W-PRIMER-ORPHAN,file=decks\/g\/orphan\.md::g\/orphan\.md W-PRIMER-ORPHAN /,
       );
       expect(text).toContain("2 deck(s) checked, 1 error(s), 1 warning(s).");
       const md = readFileSync(summary, "utf8");
@@ -442,7 +442,7 @@ describe("output formats", () => {
         vi.stubEnv("MTGJSON_BASE_URL", server.url);
       }
       expect(lines.join("")).toMatch(
-        /::warning title=W-STALE-DATA::The card data could not be refreshed/,
+        /::warning title=W-STALE-DATA::W-STALE-DATA The card data could not be refreshed/,
       );
     });
 

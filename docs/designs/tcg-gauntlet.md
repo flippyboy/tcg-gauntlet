@@ -1915,7 +1915,7 @@ Each spike writes its findings to `docs/spikes/<name>.md`. Its throwaway scripts
     *   **Text:** grouped by file, as `path:line CODE message (did you mean …)`.
     *   **JSON:** `{engineVersion, mtgjson, results: [{path, formatKey, violations}]}`.
     *   **GitHub:**
-        *   Annotations go through `core.error` for `E-` codes and `core.warning` for `W-` codes. Each has `{file, startLine, title: code}`, and `@actions/core` escapes the messages.
+        *   Annotations go through `core.error` for `E-` codes and `core.warning` for `W-` codes. Each has `{file, startLine, title: code}`, and `@actions/core` escapes the messages. The message itself starts with `path:line CODE`, because the job log shows only the message, not the annotation's file and title.
         *   File paths are relative to the workspace.
         *   GitHub shows only a limited number of annotations. The full result table therefore always goes to the step summary through `core.summary`.
 
