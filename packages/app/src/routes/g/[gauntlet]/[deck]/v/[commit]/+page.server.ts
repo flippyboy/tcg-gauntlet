@@ -7,11 +7,7 @@ import { githubLinks } from "#lib/server/github-links";
 import { renderMarkdown } from "#lib/server/markdown";
 import { resolveOldVersion } from "#lib/server/snapshot";
 import { getHistory } from "#lib/server/sync";
-import {
-  groupsOf,
-  primerCardImages,
-  violationViews,
-} from "#lib/server/views";
+import { groupsOf, primerCardImages, violationViews } from "#lib/server/views";
 import type { PageServerLoad } from "./$types";
 
 /** A full SHA or a short one of 7 or more characters. Null when there is no unique match. */
