@@ -1912,7 +1912,7 @@ Each spike writes its findings to `docs/spikes/<name>.md`. Its throwaway scripts
 
 *   **Type / Scope**: Formatters.
 *   **Proposed Changes**:
-    *   **Text:** grouped by file, as `path:line CODE message (did you mean …)`.
+    *   **Text:** grouped by file, as `path:line CODE message (Did you mean "…"?)`.
     *   **JSON:** `{engineVersion, mtgjson, results: [{path, formatKey, violations}]}`.
     *   **GitHub:**
         *   Annotations go through `core.error` for `E-` codes and `core.warning` for `W-` codes. Each has `{file, startLine, title: code}`, and `@actions/core` escapes the messages. The message itself starts with `path:line CODE`, because the job log shows only the message, not the annotation's file and title.
@@ -1977,7 +1977,7 @@ Each spike writes its findings to `docs/spikes/<name>.md`. Its throwaway scripts
     *   **What is checked with `--changed-since`:** besides the decks `affectedDecks` selects, a gauntlet is reported when any file in its folder changed (so a broken `gauntlet.yaml` with unchanged decks is still reported), and a changed `formats/*.yaml` is validated by itself even when no gauntlet uses it. Scan problems (`E-LIMIT-EXCEEDED`, `W-PRIMER-ORPHAN`) are reported when their file changed or is a selected deck. The decks of a gauntlet whose `gauntlet.yaml` or format failed are not checked, and are not listed.
     *   **Report and output:**
         *   JSON is `{engineVersion, mtgjson: {version, date} | null, results}` exactly. `results` has every checked deck (an empty `violations` list when it passes, and its `formatKey`) and every other file with a problem (`formatKey: null`). `W-STALE-DATA` is in a result with `path: ""`. Results are in byte order of the path.
-        *   Text prints the file name, then one `  path:line CODE message (did you mean …)` line per violation, then `N decks checked, N errors, N warnings.` It prints `No decks affected.` when no deck was checked.
+        *   Text prints the file name, then one `  path:line CODE message (Did you mean "…"?)` line per violation, then `N decks checked, N errors, N warnings.` It prints `No decks affected.` when no deck was checked.
         *   GitHub output sends annotations through `core.error` and `core.warning`, with `file` relative to `GITHUB_WORKSPACE` when `--repo` is inside it, and `title` set to the code. The step summary gets a heading, a count line and a table of the checked decks and failing files, written only when `GITHUB_STEP_SUMMARY` is set. Text from deck repos is HTML-escaped in the table.
     *   **`init`:** never touches an existing file, even a symlink, and `--format` rewrites the `format:` line only in a copy it wrote. A bad `--format` is a usage error. `init` rejects the `validate` flags and `validate` rejects `--format`.
     *   **Dockerfile (not built here):** the build stage installs and builds only `@tcg-gauntlet/validator...` (`--filter`), not the whole workspace, so the image does not build the app. `pnpm` comes from `corepack enable`, which reads `packageManager`. The `.dockerignore` patterns `node_modules` and `coverage` were made `**/node_modules` and `**/coverage`, because the old ones matched only the context root, so `COPY packages` would have copied the packages' `node_modules`. `docker build` could not be run where this was written (permission denied on the Docker socket), so the first real build is the CI job.

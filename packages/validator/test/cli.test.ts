@@ -137,14 +137,15 @@ describe("exit codes", () => {
     expect(r.out).toContain("0 errors, 1 warning.");
   });
 
-  it("prints suggestions as (did you mean …)", async () => {
+  it("prints suggestions once, as (Did you mean …?)", async () => {
     const repo = makeRepo({
       "g/gauntlet.yaml": GAUNTLET,
       "g/typos.txt": caseDeck("unknown-card-typos"),
     });
     const r = await cli(["--all", "--data-dir", warm], repo);
     expect(r.code).toBe(1);
-    expect(r.out).toMatch(/E-CARD-UNKNOWN .*\(did you mean /);
+    expect(r.out).toMatch(/E-CARD-UNKNOWN .*\(Did you mean "[^"]+"\?\)$/m);
+    expect(r.out).not.toMatch(/did you mean.*did you mean/i);
   });
 
   it("exits 1 for a bad gauntlet.yaml, a bad format and unknown presets, without checking their decks", async () => {

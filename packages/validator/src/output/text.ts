@@ -1,11 +1,14 @@
 import type { Violation } from "@tcg-gauntlet/engine";
 import { countSeverity, type Report } from "../types.js";
 
-/** `message (did you mean …)` */
+/**
+ * `message (suggestion)`. The engine writes the suggestion as a whole sentence,
+ * such as `Did you mean "Wear // Tear"?`, so it is printed as it is.
+ */
 export function describeViolation(v: Violation): string {
   return v.suggestion === undefined || v.suggestion === ""
     ? v.message
-    : `${v.message} (did you mean ${v.suggestion})`;
+    : `${v.message} (${v.suggestion})`;
 }
 
 const plural = (n: number, word: string): string =>
