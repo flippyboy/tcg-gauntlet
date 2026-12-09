@@ -93,7 +93,7 @@ runs:
           -v "$DATA_DIR:/cache" \
           -v "$GITHUB_STEP_SUMMARY:/github/summary" -e GITHUB_STEP_SUMMARY=/github/summary \
           -e GITHUB_ACTIONS=true \
-          __VALIDATOR_IMAGE__ \
+          ghcr.io/flippyboy/tcg-gauntlet-validator@sha256:67339dd84ac20c425e68ffcab8d92e4b5d6694c11e6f7fc42bd8929269f716d5 \
           --data-dir /cache --output github $ARGS
 
     # 4. Save the cache, also after a failed run: the download is not wasted when
