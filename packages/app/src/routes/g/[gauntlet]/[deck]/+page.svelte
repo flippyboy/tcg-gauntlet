@@ -4,6 +4,7 @@
   import ExportMenu from "#lib/components/ExportMenu.svelte";
   import HistoryList from "#lib/components/HistoryList.svelte";
   import LegalityBadge from "#lib/components/LegalityBadge.svelte";
+  import PrimerHtml from "#lib/components/PrimerHtml.svelte";
   import { formatDate } from "#lib/format";
   import type { PageData } from "./$types";
 
@@ -118,8 +119,7 @@
       <h2 id="primer-h">Primer</h2>
       <!-- Rendered by markdown-it with raw HTML turned off. -->
       <div class="prose primer">
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        {@html data.primerHtml}
+        <PrimerHtml html={data.primerHtml} />
       </div>
     </section>
   {/if}

@@ -250,6 +250,27 @@ test("@browser the card preview shows both faces of a double-faced card", async 
   ).toBeVisible();
 });
 
+test("@browser a card named in the primer shows its image on hover", async ({
+  page,
+}) => {
+  await page.goto("/g/modern-burn/burn");
+  const primer = page.getByRole("region", { name: "Primer" });
+  // A card in the deck shows the deck list's printing (M11 149).
+  await primer.getByRole("button", { name: "Lightning Bolt" }).hover();
+  const bolt = primer.getByRole("img", {
+    name: "Card image of Lightning Bolt",
+  });
+  await expect(bolt).toBeVisible();
+  expect(await bolt.getAttribute("src")).toContain(
+    "/e768c957-3a1f-42f5-853a-96942f645df5.jpg",
+  );
+  // A card that is not in the deck shows its default printing.
+  await primer.getByRole("button", { name: "Tarmogoyf" }).hover();
+  await expect(
+    primer.getByRole("img", { name: "Card image of Tarmogoyf" }),
+  ).toBeVisible();
+});
+
 test("@browser the deck page: sideboard column, buttons and the History tab", async ({
   page,
 }) => {

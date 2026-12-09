@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { githubLinks } from "../src/lib/server/github-links.js";
 import { renderMarkdown } from "../src/lib/server/markdown.js";
+import type { CardImage } from "../src/lib/view-types.js";
 
 describe("markdown", () => {
   it("escapes raw HTML", () => {
@@ -38,6 +39,52 @@ describe("markdown", () => {
     expect(renderMarkdown("see https://example.com/y")).toContain(
       'rel="noopener nofollow"',
     );
+  });
+
+  describe("card references", () => {
+    const img = (name: string): CardImage | null =>
+      name === "Nope"
+        ? null
+        : { normal: `n/${name}`, back: name === "Dfc" ? "b/Dfc" : null };
+
+    it("turns [[name]] into a card-ref span", () => {
+      expect(renderMarkdown("Cast [[Bolt]] and [[Dfc]].", img)).toBe(
+        '<p>Cast <span class="card-ref" data-image="n/Bolt">Bolt</span> and ' +
+          '<span class="card-ref" data-image="n/Dfc" data-back="b/Dfc">Dfc</span>.</p>\n',
+      );
+    });
+
+    it("writes a card without an image as plain text", () => {
+      expect(renderMarkdown("[[Nope]]", img)).toBe("<p>Nope</p>\n");
+    });
+
+    it("escapes the name and the URLs", () => {
+      const html = renderMarkdown('[[<b>"x"</b>]]', (n) => ({
+        normal: `"${n}`,
+        back: null,
+      }));
+      expect(html).not.toContain("<b>");
+      expect(html).toContain('data-image="&quot;&lt;b&gt;');
+    });
+
+    it("leaves code, escaped and broken brackets alone", () => {
+      const html = renderMarkdown(
+        "`[[Bolt]]` \\[[Bolt]] [[Bolt] [[\nBolt]] [[ ]]",
+        img,
+      );
+      expect(html).not.toContain("card-ref");
+    });
+
+    it("never puts a card reference inside a link", () => {
+      // markdown-it reads `[[...]]` in link text as a nested link and drops the link.
+      const html = renderMarkdown("[x [[Bolt]]](#a) [y](#b)", img);
+      expect(html).not.toMatch(/<a [^>]*>[^<]*<span/);
+      expect(html).toContain('<a href="#b">y</a>');
+    });
+
+    it("keeps the brackets without a resolver", () => {
+      expect(renderMarkdown("[[Bolt]]")).toBe("<p>[[Bolt]]</p>\n");
+    });
   });
 });
 

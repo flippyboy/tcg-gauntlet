@@ -216,6 +216,15 @@ describe("with a snapshot", () => {
     );
     expect(d["primerHtml"]).toContain("&lt;script&gt;");
     expect(d["primerHtml"]).not.toContain("<script>");
+    // A card in the deck shows the deck's printing (M11 149).
+    expect(d["primerHtml"]).toContain(
+      '<span class="card-ref" data-image="https://cards.scryfall.io/normal/front/e/7/e768c957-3a1f-42f5-853a-96942f645df5.jpg">lightning bolt</span>',
+    );
+    // A card outside the deck shows its default printing, with both faces.
+    expect(d["primerHtml"]).toMatch(
+      /<span class="card-ref" data-image="[^"]+\/front\/[^"]+" data-back="[^"]+\/back\/[^"]+">Delver of Secrets<\/span>/,
+    );
+    expect(d["primerHtml"]).toContain("fear No Such Card.");
     expect(d["links"].edit).toMatch(/\/edit\/main\/g\/burn\.txt$/);
     expect(d["links"].mtgo).toBe("/g/g/burn/export/mtgo");
     expect(d["links"].history).toBe("/g/g/burn?tab=history");
@@ -302,6 +311,7 @@ describe("with a snapshot", () => {
     )) as Record<string, any>;
     expect(v["groups"].main.length).toBeGreaterThan(0);
     expect(v["primerHtml"]).toContain("Burn");
+    expect(v["primerHtml"]).toContain("e768c957-3a1f-42f5-853a-96942f645df5");
     expect(v["diff"]).toBeNull();
     const short = (await versionLoad(
       ev({

@@ -47,7 +47,7 @@ The rules:
 
 - A gauntlet is a top-level folder that contains `gauntlet.yaml`. A top-level folder without that file is not read as a gauntlet.
 - A deck is a `.txt` file directly inside a gauntlet folder. Subfolders of a gauntlet are ignored.
-- A deck's `.md` file with the same name is its primer. The text is shown on the deck page.
+- A deck's `.md` file with the same name is its primer. The text is shown on the deck page. Write a card name as `[[Lightning Bolt]]` to show the card's image when the reader points at the name or taps it. A card in the deck shows the printing the deck list uses; any other card shows its default printing. An unknown name is shown as plain text.
 - `formats/` holds custom format definitions. Nothing else in it is read.
 - `.github/` and folders whose names start with a dot are never read.
 - Symlinks in the places that are read are an error.

@@ -7,7 +7,11 @@ import { githubLinks } from "#lib/server/github-links";
 import { renderMarkdown } from "#lib/server/markdown";
 import { resolveOldVersion } from "#lib/server/snapshot";
 import { getHistory } from "#lib/server/sync";
-import { groupsOf, violationViews } from "#lib/server/views";
+import {
+  groupsOf,
+  primerCardImages,
+  violationViews,
+} from "#lib/server/views";
 import type { PageServerLoad } from "./$types";
 
 /** A full SHA or a short one of 7 or more characters. Null when there is no unique match. */
@@ -27,12 +31,18 @@ export const load: PageServerLoad = async ({ params, url }) => {
 
   const base = `/g/${encodeURIComponent(g.folder)}/${encodeURIComponent(d.name)}`;
   const text = v.txtBlob === null ? null : await history.content(v.txtBlob);
-  const groups =
-    text?.parsed != null
-      ? groupsOf(resolveOldVersion(snap, d, text.parsed))
-      : null;
+  const resolved =
+    text?.parsed != null ? resolveOldVersion(snap, d, text.parsed) : null;
+  const groups = resolved === null ? null : groupsOf(resolved);
+  // Cards named in the primer show the printings of this version's list, or of
+  // the current list when this version does not parse.
   const primer =
-    v.mdBlob === null ? null : renderMarkdown(await history.rawText(v.mdBlob));
+    v.mdBlob === null
+      ? null
+      : renderMarkdown(
+          await history.rawText(v.mdBlob),
+          primerCardImages(resolved ?? d.resolved, snap.lookup),
+        );
 
   let diff: {
     from: string;

@@ -2,6 +2,7 @@
   import Breadcrumb from "#lib/components/Breadcrumb.svelte";
   import DeckList from "#lib/components/DeckList.svelte";
   import DiffTable from "#lib/components/DiffTable.svelte";
+  import PrimerHtml from "#lib/components/PrimerHtml.svelte";
   import { formatDate } from "#lib/format";
   import type { PageData } from "./$types";
 
@@ -60,8 +61,7 @@
   <section aria-labelledby="primer-h">
     <h2 id="primer-h">Primer at this version</h2>
     <div class="prose">
-      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-      {@html data.primerHtml}
+      <PrimerHtml html={data.primerHtml} />
     </div>
   </section>
 {/if}

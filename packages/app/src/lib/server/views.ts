@@ -1,7 +1,19 @@
 // View models: plain data the pages receive (never the engine's full objects).
-import type { ResolvedDeck, TypeGroup, Violation } from "@tcg-gauntlet/engine";
+import type {
+  CardLookup,
+  PrintingRef,
+  ResolvedDeck,
+  TypeGroup,
+  Violation,
+} from "@tcg-gauntlet/engine";
 import { groupByType } from "@tcg-gauntlet/engine";
-import type { CardRow, GroupView, ViolationView } from "../view-types.js";
+import type {
+  CardImage,
+  CardRow,
+  GroupView,
+  ViolationView,
+} from "../view-types.js";
+import type { CardImageResolver } from "./markdown.js";
 
 export type { CardRow, GroupView, ViolationView };
 
@@ -40,6 +52,34 @@ export function groupsOf(deck: ResolvedDeck): {
 } {
   const g = groupByType(deck.entries);
   return { main: g.main.map(groupView), sideboard: g.sideboard.map(groupView) };
+}
+
+/**
+ * Images for the cards a primer names. A card in the deck shows the printing the
+ * deck list shows (the first line that has one); any other card shows its default
+ * printing in the deck's format. Names are matched the way deck lines are.
+ */
+export function primerCardImages(
+  deck: ResolvedDeck,
+  lookup: CardLookup,
+): CardImageResolver {
+  const inDeck = new Map<string, PrintingRef>();
+  for (const e of deck.entries) {
+    if (e.card === null || e.printing?.scryfallId == null) continue;
+    if (!inDeck.has(e.card.name)) inDeck.set(e.card.name, e.printing);
+  }
+  return (name: string): CardImage | null => {
+    const card = lookup.findCard(name);
+    if (card === null) return null;
+    const p =
+      inDeck.get(card.name) ?? lookup.defaultPrinting(deck.formatKey, card);
+    const id = p?.scryfallId ?? null;
+    if (p == null || id === null) return null;
+    return {
+      normal: scryfallUrl("normal", id),
+      back: p.hasBackFace ? scryfallUrl("normal", id, "back") : null,
+    };
+  };
 }
 
 export const viewOfGroups = (g: {

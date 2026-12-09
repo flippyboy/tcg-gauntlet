@@ -14,6 +14,13 @@ export interface CardRow {
   known: boolean;
 }
 
+/** The `normal` images of a card named in a primer. */
+export interface CardImage {
+  normal: string;
+  /** The back face of a double-faced card, or null. */
+  back: string | null;
+}
+
 export interface GroupView {
   name: string;
   count: number;

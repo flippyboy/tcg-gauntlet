@@ -102,7 +102,9 @@ export const goodFiles = (): Files => ({
   "g/gauntlet.yaml": GAUNTLET,
   "g/gauntlet.md": "A test gauntlet.\n",
   "g/burn.txt": caseDeck("legal-burn"),
-  "g/burn.md": "# Burn\n\nGo face. <script>alert(1)</script>\n",
+  "g/burn.md":
+    "# Burn\n\nGo face. <script>alert(1)</script>\n\n" +
+    "Cast [[lightning bolt]], flip [[Delver of Secrets]], fear [[No Such Card]].\n",
 });
 
 // ------------------------------------------------------------ MTGJSON stand-in

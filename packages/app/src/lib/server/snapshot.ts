@@ -28,6 +28,7 @@ import {
   resolveFormat,
 } from "@tcg-gauntlet/repo";
 import { renderMarkdown } from "./markdown.js";
+import { primerCardImages } from "./views.js";
 
 export interface ProxyCard {
   name: string;
@@ -281,7 +282,10 @@ export async function buildSnapshot(
         grouping,
         mainCount: countOf(grouping.main),
         sideboardCount: countOf(grouping.sideboard),
-        primerHtml: d.primer === undefined ? null : renderMarkdown(d.primer),
+        primerHtml:
+          d.primer === undefined
+            ? null
+            : renderMarkdown(d.primer, primerCardImages(resolved, lookup)),
         lastUpdated: opts.lastUpdated.get(currentPath) ?? null,
         exports: {
           text: text.text,
